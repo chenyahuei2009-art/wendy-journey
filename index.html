@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wendy 的旅行手帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender everyday: a gift from a friend, calm, no alarm
+   IDEA an airmail travel journal: five stops on one route, a postcard each week
+   PICTURE the route line across the blue band with a yellow marker at this week
+   COLOUR soft gosling-yellow field, warm white paper, coral and sky airmail stripe, coral marker
+   PICTURE+ small hand-drawn icons per stop: balloon, suitcase, moon, baby, plane, pouch
+   TYPE Noto Serif TC 900 titles, Noto Sans TC text, LXGW WenKai for the handwritten note
+   LAYOUT blue band (title + route) on top; tabs; postcard front and back side by side, stacked under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#1f1a12);--ink:light-dark(#3b2f22,#f6eedc);--mute:light-dark(#7a6a55,#bfae90);--band:light-dark(#ffe88f,#3a3019);--bandink:light-dark(#3b2f22,#fff3cf);--blue:light-dark(#c4622f,#f0a070);--blue2:light-dark(#fff4cc,#2e2717);--red:#f08a6b;--sky:#8cc7e8;--sun:light-dark(#f07a52,#ffd166);--line:light-dark(#efe3c4,#3d3422);--card:light-dark(#ffffff,#28211a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--band);color:var(--bandink);padding:28px 0 8px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--red) 0 16px,var(--bg) 16px 26px,var(--sky) 26px 42px,var(--bg) 42px 52px)}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+.where{margin:6px 0 0;font-size:17px}
+.where b{color:var(--blue);font-weight:700}
+.fig{position:relative;height:170px;margin:6px 0 10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:13px 14px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--red)}
+main{padding:28px 0 40px}
+.view{display:none}.view.on{display:block}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);background:var(--card);position:relative;box-shadow:0 2px 0 var(--line)}
+.pc::before{content:"";position:absolute;inset:0;border:7px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 10px,transparent 10px 16px,var(--sky) 16px 26px,transparent 26px 32px) 7;pointer-events:none}
+.front,.back{padding:34px 30px}
+.front{border-right:1px dashed var(--line);display:flex;flex-direction:column;gap:14px}
+.ftop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.ill{width:110px;height:110px;flex:none}
+.stamp{width:84px;height:96px;background:var(--band);color:var(--bandink);display:grid;place-items:center;text-align:center;font-family:"Noto Serif TC",serif;line-height:1.1;outline:3px dotted var(--red);outline-offset:3px}
+.stamp b{font-size:34px;display:block}.stamp small{font-size:13px}
+.note{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-size:21px;line-height:1.8;white-space:pre-line}
+.sign{font-family:"LXGW WenKai TC",serif;font-size:19px;text-align:right}
+.st{font-size:14px;color:var(--mute)}
+.back h2{font-size:clamp(26px,3.4vw,34px);margin:4px 0 14px}
+.back h3{font-size:15px;font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--blue);margin:20px 0 4px}
+.back p{margin:0}
+.links{list-style:none;margin:6px 0 0;padding:0}
+.links li{padding:5px 0;border-top:1px solid var(--line)}
+.links a{text-decoration-color:var(--red);text-underline-offset:3px}
+.q{margin:8px 0 0;padding:16px 18px;background:var(--blue2);border-left:4px solid var(--red)}
+.qt{font-family:"LXGW WenKai TC",Georgia,serif;font-size:20px;line-height:1.55;margin:0 0 8px}
+.qz{margin:0 0 6px}.qa{font-size:13px;color:var(--mute);margin:0}
+.say{display:grid;gap:6px;margin-top:6px}
+.say div{border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.say i{font-style:normal;font-size:13px;color:var(--mute);margin-right:8px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--blue2)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.pri{background:var(--sun);color:#fff;border-color:var(--sun)}
+.sec{margin-top:40px}
+.sec>h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.box{border:1px solid var(--line);padding:20px;background:var(--card)}
+.box h3{font-size:19px;margin-bottom:8px}
+.chk{list-style:none;margin:0;padding:0}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--red);flex:none}
+.chk input:checked+span{text-decoration:line-through;color:var(--mute)}
+.src{font-size:13px;color:var(--mute);margin-top:10px}
+.src a{color:var(--mute)}
+.route{list-style:none;padding:0;margin:0}
+.route li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.route .wk{font-weight:700;color:var(--mute);white-space:nowrap;font-size:14px}
+.route button{border:0;padding:0;min-height:0;text-align:left;background:none;font-size:17px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.route li.now .wk{color:var(--red)}
+.stn{margin:30px 0 4px;display:flex;align-items:center;gap:10px}
+.si{width:44px;height:44px;flex:none}
+label.f{display:block;font-weight:500;margin:10px 0 4px}
+input[type=date],input[type=text],input[type=tel],textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 200px}
+.wish li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.wish button{flex:none;white-space:nowrap;min-height:36px;padding:4px 10px;font-size:14px}
+.tpl{white-space:pre-line;background:var(--blue2);padding:14px;margin:8px 0}
+.alert li{padding:8px 0;border-top:1px solid var(--line)}
+.alert{list-style:none;margin:0;padding:0}
+.big{font-size:28px;font-weight:700;font-family:"Noto Serif TC",serif;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.ptitle{display:flex;gap:16px;align-items:center;margin-bottom:18px}.ptitle .ill{width:90px;height:90px}.ptitle .lead{margin:6px 0 0}
+.ph{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.frame{background:var(--card);border:1px solid var(--line);padding:14px 14px 10px;box-shadow:0 2px 0 var(--line);transform:rotate(-.6deg)}
+.frame .img{aspect-ratio:4/3;background:var(--blue2);display:grid;place-items:center;text-align:center;color:var(--mute);overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame input{border:0;border-bottom:1px dashed var(--line);font-family:"LXGW WenKai TC",serif;font-size:18px;margin-top:8px;padding:6px 2px;background:transparent}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:12px}
+.thumbs button{padding:0;min-height:0;aspect-ratio:1;border:2px solid transparent;overflow:hidden;background:var(--blue2)}
+.thumbs button.on{border-color:var(--sun)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.file{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;background:var(--sun);color:#fff;cursor:pointer;font-size:15px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.pull{font-family:"LXGW WenKai TC",serif;font-size:24px;line-height:1.6;background:var(--blue2);padding:18px;margin:8px 0 12px;min-height:3.4em}
+.ask{list-style:none;margin:0 0 10px;padding:0}.ask li{padding:6px 0;border-top:1px solid var(--line)}
+.prov{display:grid;gap:10px}.prov div{border-left:4px solid var(--sky);padding:2px 0 2px 12px}
+.prov b{font-family:"LXGW WenKai TC",serif;font-size:20px;font-weight:400;display:block}
+.prov span{color:var(--mute);font-size:14px}
+.mail .note{font-size:18px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+@media(max-width:760px){.ph{grid-template-columns:minmax(0,1fr)}}
+.trip{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+.tripl{display:flex;gap:16px;align-items:flex-start}.tripl .ill{width:96px;height:96px}
+.trip .note{font-size:20px}
+@media(max-width:760px){.trip{grid-template-columns:minmax(0,1fr)}.tripl{flex-direction:column}}
+.music{grid-column:1/-1}
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px}
+.tabs2 button{min-height:40px;padding:6px 14px;border-color:var(--line)}
+.tabs2 button.on{background:var(--band);border-color:var(--band);color:var(--bandink)}
+.songs{margin:0;padding:0 0 0 1.6em;columns:2 300px;column-gap:32px}
+.songs li{break-inside:avoid;padding:8px 0;border-top:1px solid var(--line)}
+.songs a{font-weight:700;text-decoration-color:var(--red);text-underline-offset:3px}
+.songs span{display:block;font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){nav a{flex:1 0 auto;padding:13px 6px;font-size:15px;text-align:center}}
+@media(max-width:760px){.pc{grid-template-columns:minmax(0,1fr)}.front{border-right:0;border-bottom:1px dashed var(--line)}.front,.back{padding:28px 22px}.note{font-size:19px}}
+@media(prefers-reduced-motion:no-preference){#mk{transition:transform .6s ease}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-balloon" viewBox="0 0 100 100"><path d="M50 6C29 6 17 21 17 38c0 16 15 27 25 37h16c10-10 25-21 25-37C83 21 71 6 50 6z" fill="#f39a6b"/><path d="M50 6c-9 0-14 15-14 32 0 16 6 27 9 37h10c3-10 9-21 9-37 0-17-5-32-14-32z" fill="#ffe08a"/><ellipse cx="33" cy="27" rx="5" ry="10" fill="#fff" opacity=".4"/><circle cx="43" cy="42" r="2.6" fill="#5a3d2b"/><circle cx="57" cy="42" r="2.6" fill="#5a3d2b"/><path d="M45 49q5 4 10 0" stroke="#5a3d2b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="38" cy="48" r="3.5" fill="#f7a9a0" opacity=".8"/><circle cx="62" cy="48" r="3.5" fill="#f7a9a0" opacity=".8"/><path d="M42 75l2 9M58 75l-2 9" stroke="#8a6a4a" stroke-width="1.6"/><rect x="41" y="84" width="18" height="11" rx="3" fill="#b07a4f"/><rect x="41" y="84" width="18" height="3" fill="#8a5a35"/></symbol>
+<symbol id="i-suitcase" viewBox="0 0 100 100"><path d="M38 26v-7a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v7" stroke="#8a6a4a" stroke-width="5" fill="none"/><rect x="14" y="26" width="72" height="58" rx="10" fill="#8cc7e8"/><rect x="14" y="74" width="72" height="10" rx="5" fill="#6fb0d6"/><rect x="30" y="26" width="6" height="58" fill="#f39a6b"/><rect x="64" y="26" width="6" height="58" fill="#f39a6b"/><circle cx="50" cy="48" r="9" fill="#ffe08a"/><path d="M50 53l-5-5a3 3 0 0 1 5-4 3 3 0 0 1 5 4z" fill="#f08a6b"/><path d="M74 36l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#fff"/><circle cx="24" cy="90" r="4" fill="#5a3d2b"/><circle cx="76" cy="90" r="4" fill="#5a3d2b"/></symbol>
+<symbol id="i-moon" viewBox="0 0 100 100"><path d="M62 12a38 38 0 1 0 24 58A32 32 0 0 1 62 12z" fill="#ffd166"/><path d="M36 50q5 4 10 0" stroke="#5a3d2b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 62q6 5 12 0" stroke="#5a3d2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="30" cy="58" r="4" fill="#f7a9a0" opacity=".8"/><path d="M78 20l2 5 5 .6-4 3.4 1 5-4-2.6-4 2.6 1-5-4-3.4 5-.6z" fill="#f39a6b"/><circle cx="86" cy="44" r="2.5" fill="#8cc7e8"/><circle cx="72" cy="8" r="2" fill="#8cc7e8"/><path d="M60 84q2-6 8-6 5-6 11 0 6 0 6 6z" fill="#fff" stroke="#efe3c4" stroke-width="1.5"/></symbol>
+<symbol id="i-baby" viewBox="0 0 100 100"><path d="M20 62c0-18 14-30 30-30s30 12 30 30c0 16-13 30-30 30S20 78 20 62z" fill="#ffe08a"/><path d="M20 66q30 14 60 0" stroke="#f39a6b" stroke-width="4" fill="none"/><circle cx="50" cy="38" r="22" fill="#ffe3d0"/><path d="M28 34q22-30 44 0q-4-16-22-17q-18 1-22 17z" fill="#8cc7e8"/><circle cx="50" cy="14" r="5" fill="#f39a6b"/><path d="M40 41q3 3 6 0M54 41q3 3 6 0" stroke="#5a3d2b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="37" cy="47" r="4" fill="#f7a9a0" opacity=".8"/><circle cx="63" cy="47" r="4" fill="#f7a9a0" opacity=".8"/><path d="M47 51q3 2 6 0" stroke="#5a3d2b" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-plane" viewBox="0 0 100 100"><path d="M8 70q12-4 18 0t18 0" stroke="#f7a9a0" stroke-width="3" fill="none" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M44 46l38-6q10 0 10 6t-10 6l-38 6q-6 0-6-6t6-6z" fill="#fff" stroke="#efe3c4" stroke-width="1.5"/><path d="M58 44l-14-22h8l20 20z" fill="#f39a6b"/><path d="M58 54l-10 20h8l16-22z" fill="#f39a6b"/><path d="M42 48l-8-12h6l8 10z" fill="#8cc7e8"/><circle cx="78" cy="46" r="2.4" fill="#8cc7e8"/><circle cx="70" cy="47" r="2.4" fill="#8cc7e8"/><circle cx="62" cy="48" r="2.4" fill="#8cc7e8"/><path d="M22 52l-4-4a3 3 0 0 1 4-4 3 3 0 0 1 4 4z" fill="#f08a6b"/></symbol>
+<symbol id="i-pouch" viewBox="0 0 100 100"><path d="M34 30q-20 18-20 40c0 16 14 24 36 24s36-8 36-24q0-22-20-40z" fill="#f39a6b"/><path d="M30 30h40l-4-10q-16-6-32 0z" fill="#ffe08a"/><path d="M32 30q18 8 36 0" stroke="#b07a4f" stroke-width="3" fill="none"/><path d="M60 32q10 8 4 16" stroke="#b07a4f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="64" cy="50" r="4" fill="#ffe08a"/><path d="M50 72l-7-7a4.5 4.5 0 0 1 7-6 4.5 4.5 0 0 1 7 6z" fill="#fff"/><path d="M28 60l1.6 3.6 4 .4-3 2.7.9 4-3.5-2-3.5 2 .9-4-3-2.7 4-.4z" fill="#ffe08a"/></symbol>
+<symbol id="i-pack" viewBox="0 0 100 100"><path d="M36 18q14-12 28 0" stroke="#8a6a4a" stroke-width="5" fill="none"/><rect x="22" y="20" width="56" height="70" rx="16" fill="#6cc3b5"/><rect x="22" y="20" width="56" height="26" rx="14" fill="#5aaea1"/><rect x="32" y="56" width="36" height="24" rx="8" fill="#ffe08a"/><path d="M32 64h36" stroke="#f39a6b" stroke-width="3"/><circle cx="50" cy="40" r="3" fill="#ffe08a"/><circle cx="82" cy="30" r="9" fill="#ffe3d0"/><circle cx="79" cy="29" r="1.4" fill="#5a3d2b"/><circle cx="85" cy="29" r="1.4" fill="#5a3d2b"/><path d="M79.5 33q2.5 2 5 0" stroke="#5a3d2b" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M73 26q9-12 18 0" fill="#f39a6b"/><path d="M70 92l-4 4M30 92l4 4" stroke="#5a3d2b" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs></svg>
+<header class="top"><div class="wrap">
+<h1>Wendy 的旅行手帳</h1>
+<p class="where" id="where">從現在到寶寶三個月大，一週一張明信片。</p>
+<div class="fig" id="fig"><svg id="svg" aria-label="旅程路線圖"></svg></div>
+</div></header>
+<nav><div class="wrap" id="tabs">
+<a href="#today">這一週</a><a href="#route">整趟路線</a><a href="#lists">準備清單</a><a href="#share">傳出去</a><a href="#safe">安心</a><a href="#pouch">錦囊</a>
+</div></nav>
+<main class="wrap">
+
+<section class="view" id="v-today">
+<article class="pc" id="card"></article>
+<div class="pager">
+<button id="prev">← 上一週</button>
+<button id="home">回到這一週</button>
+<button id="next">下一週 →</button>
+</div>
+<div class="sec box" id="setbox">
+<h3>日期設定</h3>
+<p class="lead">預產期改了、寶寶出生了，都在這裡更新，整本手帳會跟著調整。資料只存在這支手機裡。</p>
+<div class="grid">
+<div><label class="f" for="due">預產期</label><input type="date" id="due"></div>
+<div><label class="f" for="born">寶寶出生日（出生後再填）</label><input type="date" id="born"></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-route">
+<h2>整趟路線</h2>
+<p class="lead">五個站，三十週。點任何一週，可以先偷看之後的明信片。</p>
+<div id="routelist"></div>
+</section>
+
+<section class="view" id="v-lists">
+<h2>準備清單</h2>
+<p class="lead">打勾會記在這支手機上。先別急著全買，第一胎最容易買太多。</p>
+<div class="grid" id="lists"></div>
+</section>
+
+<section class="view" id="v-share">
+<h2>傳出去</h2>
+<p class="lead">有些事不用自己扛。這頁的東西是拿來傳給別人的。</p>
+<div class="grid">
+<div class="box">
+<h3>我的禮物願望清單</h3>
+<p class="st">先放了幾個範例，改成你真正想要的，再按「複製」貼給朋友。</p>
+<ul class="chk wish" id="wish"></ul>
+<div class="row" style="margin-top:10px"><input type="text" id="wishin" placeholder="例如：一頓外送晚餐" aria-label="新增願望"><button id="wishadd">加入</button></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="wishcopy">複製清單</button><button id="wishreset">還原範例</button></div>
+</div>
+<div class="box" id="tpls"><h3>「生了沒？」回覆範本</h3><p class="st">37 週以後會用到。長輩那邊交給先生。</p></div>
+</div>
+</section>
+
+<section class="view" id="v-safe">
+<h2>安心</h2>
+<p class="lead">不用背，知道放在哪裡就好。遇到下面的狀況不用猶豫，直接聯絡醫院或醫師。</p>
+<div class="grid">
+<div class="box"><h3>懷孕時，直接聯絡產檢醫院</h3><ul class="alert" id="al1"></ul></div>
+<div class="box"><h3>寶寶出生後，直接看醫生</h3><ul class="alert" id="al2"></ul></div>
+<div class="box"><h3>可靠的管道</h3><ul class="alert"><li><a href="https://www.youtube.com/watch?v=6gVri3gr3tw&list=PLBRq0x9HmH30VR_Pewo-MGOebRb1CRfJR" target="_blank" rel="noopener">新手爸媽育兒 100 問</a><div class="src">黃瑽寧醫師，親子天下 YouTube 播放清單</div></li><li><a href="https://learning.parenting.com.tw/courses/58a94c74-3521-4287-bc48-992a70d814a9" target="_blank" rel="noopener">黃瑽寧醫師：有聲健康講堂</a><div class="src">親子天下線上學校</div></li></ul></div>
+<div class="box"><h3>你自己</h3><ul class="alert" id="al3"></ul></div>
+</div>
+<div class="grid sec">
+<div class="box">
+<h3>重要電話</h3>
+<p><span class="big">119</span> 緊急救護　<span class="big">1925</span> 衛福部安心專線</p>
+<label class="f" for="tel1">產檢醫院電話</label><input type="tel" id="tel1" placeholder="填上醫院的電話">
+<label class="f" for="tel2">兒科診所電話</label><input type="tel" id="tel2" placeholder="填上兒科的電話">
+</div>
+<div class="box">
+<h3>下次產檢要問的</h3>
+<p class="st">想到就寫，產檢時打開這頁。</p>
+<textarea id="qs" aria-label="產檢問題" placeholder="例如：我可以搭飛機到幾週？"></textarea>
+</div>
+</div>
+</section>
+<section class="view" id="v-pouch">
+<div class="ptitle"><svg class="ill" aria-hidden="true"><use href="#i-pouch"/></svg><div><h2>錦囊</h2>
+<p class="lead">心情低落的時候，打開這裡。不用全部看，抽一個就好。</p></div></div>
+<div class="ph">
+<div class="frame"><div class="img" id="phbig">還沒有照片。<br>放幾張以前旅行時最喜歡的照片進來吧。</div>
+<input type="text" id="phcap" placeholder="這是哪裡？那天發生了什麼？" aria-label="照片說明" disabled></div>
+<div>
+<h3 style="font-size:22px;margin-bottom:6px">曾經有的美好</h3>
+<p class="st">照片只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽資料就會不見，原檔請自己留好。</p>
+<div class="row" style="margin-top:12px"><label class="file">放照片進來<input type="file" id="phin" accept="image/*" multiple></label><button id="phrand">再抽一張</button><button id="phdel">移除這張</button></div>
+<div class="thumbs" id="thumbs"></div>
+</div></div>
+<div class="grid sec">
+<div class="box"><h3>寫給未來的自己</h3><p class="st">趁現在心情好，寫幾句話給某個累壞了的晚上的自己。</p><textarea id="self" aria-label="寫給未來的自己" placeholder="還記得那次旅行，你一個人走了多遠嗎？"></textarea></div>
+<div class="box"><h3>想想爸爸媽媽</h3><p class="st">原來當年，他們也是這種心情、這種壓力。找個時間問問他們：</p>
+<ul class="ask"><li>我出生那天，發生了什麼事？</li><li>我剛出生的時候，你們最擔心什麼？</li><li>那時候是誰幫你們坐月子？</li><li>我小時候，最難帶的是哪一段？</li></ul>
+<textarea id="parents" aria-label="寫給爸媽的話" placeholder="原來當年你們是這種心情。謝謝你們。"></textarea>
+<div class="row" style="margin-top:10px"><button class="pri" id="pcopy">複製，傳給爸媽</button></div></div>
+<div class="box"><h3>五分鐘的小事</h3><p class="st">不用做很多，做一件就好。</p><div class="pull" id="small"></div><button id="smallbtn">抽一件</button></div>
+<div class="box"><h3>帶在身上的話</h3><div id="pq"></div><button id="pqbtn" style="margin-top:10px">再抽一句</button>
+</div>
+<div class="box"><h3>你不是一個人</h3><p>產後情緒起伏很常見，不是你做得不好。如果低落一直沒有好轉，跟先生說，打 1925 安心專線，或找婦產科、身心科聊聊。</p><p class="src"><a href="https://www.parenting.com.tw/article/5087537" target="_blank" rel="noopener">產後憂鬱症持續多久？症狀與檢測量表</a>（親子天下）</p></div>
+<div class="box mail"><h3>YH&Poly 寫過的明信片</h3><div id="mails"></div></div>
+<div class="box trip"><div class="tripl"><svg class="ill" aria-hidden="true"><use href="#i-pack"/></svg><div><h3>未來的旅伴</h3><div class="note">登山背包可能要先收一陣子了。
+但想想，以後會多一個旅伴，
+多一種旅行、看世界的方法。</div><div class="sign">YH&amp;Poly</div></div></div>
+<div><h3 style="font-size:17px">以後想帶她去的地方</h3><p class="st">想到就寫下來，有一天一個一個去。</p><ul class="chk wish" id="places"></ul>
+<div class="row" style="margin-top:10px"><input type="text" id="placein" placeholder="例如：帶她回去看南美洲的那片天空" aria-label="新增想去的地方"><button id="placeadd">加入</button></div>
+<ul class="links" style="margin-top:14px"><li><a href="https://www.parenting.com.tw/article/6000966" target="_blank" rel="noopener">帶小孩出國要注意什麼？（附出國行李清單）</a></li><li><a href="https://www.parenting.com.tw/article/6001524" target="_blank" rel="noopener">嬰兒護照攻略</a></li></ul></div></div>
+<div class="box music"><h3>打氣歌單</h3><p class="st">累的時候、餵夜奶的時候，放一首。點歌名會在 YouTube 搜尋。</p>
+<div class="pull" id="songpick"></div><button id="songbtn">抽一首</button>
+<div class="tabs2" role="tablist"><button class="on" data-g="0">溫暖經典</button><button data-g="1">古典音樂</button><button data-g="2">西班牙文</button></div>
+<ol class="songs" id="songs"></ol>
+<label class="f" for="song">我自己的歌單（貼上連結）</label><div class="row"><input type="text" id="song" placeholder="https://"><a class="btn" id="songgo" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:none">打開</a></div></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap">
+明信片上的話是 YH&Poly 寫給 Wendy 的。每週的摘要、清單整理、歌單、「跟寶寶說說看」的句子和名句的中文翻譯由 AI 協助整理，名句原文附作者與出處，健康相關的內容請以連結原文和醫師的判斷為準。文章來源：親子天下。
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const P='https://www.parenting.com.tw/article/';
+const STN=[
+{n:'還有餘裕',sh:'餘裕',s:'第一站',c:'#f5b83d',k:'把身體和心情顧好，把想要的說出口。'},
+{n:'開始準備',sh:'準備',s:'第二站',c:'#f39a6b',k:'該買的買，不用買的先放著。'},
+{n:'等待',sh:'等待',s:'第三站',c:'#e9776a',k:'收好行李，把問「生了沒」的人交給別人。'},
+{n:'月子',sh:'月子',s:'第四站',c:'#6cc3b5',k:'在月子中心好好休息，只留可靠的資訊。'},
+{n:'回到自己',sh:'自己',s:'第五站',c:'#8cb8e8',k:'帶著新旅伴，慢慢找回自己的節奏。'}];
+const L={
+ex:[P+'5060347','孕期不變胖 3 絕招（含孕婦適合的運動）'],
+food:[P+'5086938','孕婦不能吃什麼？懷孕飲食禁忌與關鍵營養'],
+gift:['https://shopping.parenting.com.tw/Article/Detail/86503','彌月禮物送什麼？新生兒送禮指南'],
+bw:[P+'5089831','給新生兒看黑白圖卡，真的有助於視力發展？'],
+book:['https://www.parenting.com.tw/reading/booklist-110-0%EF%BD%9E3%E6%AD%B2%E5%B9%BC%E5%B9%BC%E6%9B%B8%E6%8E%A8%E8%96%A6+%E9%96%8B%E5%95%9F%E5%AD%A9%E5%AD%90%E7%9A%84%E9%96%B1%E8%AE%80%E5%A4%A7%E9%96%80/','0～3 歲幼幼書推薦'],
+hcn:[P+'5059765','兒科醫師黃瑽寧給新手爸媽的實用清單'],
+gear:[P+'5085756','嬰兒用品清單懶人包'],
+full:[P+'5087257','超完整待產用品準備清單'],
+ppd3:[P+'5087530','認識產後憂鬱三部曲'],
+ppd:[P+'5087537','產後憂鬱症持續多久？症狀與檢測量表'],
+dad:[P+'5080338','每 10 個新手爸爸中，就有 1 人陷產後憂鬱'],
+deng:[P+'5076626','鄧惠文：有必要花二十萬去坐月子中心嗎？'],
+leave:[P+'5093813','陪產假有幾天？可以請小時嗎？'],
+edema:[P+'6000838','懷孕水腫如何舒緩？6 大改善法'],
+bag:[P+'5086815','親子天下待產包清單'],
+labor:[P+'5091673','宮縮的感覺是怎樣？真假宮縮判斷'],
+yt:['https://www.youtube.com/watch?v=6gVri3gr3tw&list=PLBRq0x9HmH30VR_Pewo-MGOebRb1CRfJR','影音：新手爸媽育兒 100 問（黃瑽寧醫師，YouTube）'],
+hcnA:['https://learning.parenting.com.tw/courses/58a94c74-3521-4287-bc48-992a70d814a9','黃瑽寧醫師：有聲健康講堂'],
+move:[P+'5096473','為什麼胎動會減少？'],
+jd:[P+'5087356','新生兒黃疸別驚慌！成因與處理方式'],
+jd13:[P+'5086098','新生兒黃疸：13 個父母最關心的問題'],
+scr:[P+'5093814','新生兒篩檢是什麼？'],
+fever:[P+'5059718','黃瑽寧：發燒衛教與退燒處理'],
+milk:[P+'5093072','黃瑽寧醫師破解母乳迷思'],
+csec:[P+'5091447','產後飲食注意事項與建議'],
+sleep:[P+'5078309','如何讓新生兒睡得好？新手爸媽必學 6 技能'],
+m0:[P+'5088765','0～1 個月寶寶六大能力發展關鍵'],
+head:[P+'5085436','0～2 個月頭部控制訓練遊戲'],
+bil:[P+'5090213','雙語教育≠英語教育'],
+talk:[P+'5088086','寶寶什麼時候會說話？5 個引導方法'],
+m1:['https://premium.parenting.com.tw/article/5088810','1～2 個月寶寶六大能力發展關鍵'],
+sense:[P+'5094390','三個感官遊戲，陪新生兒一起玩'],
+pass:[P+'6001524','嬰兒護照攻略：去哪裡辦、要帶什麼'],
+tix:[P+'5094712','各大航空嬰兒、兒童機票規定'],
+fly:[P+'5094705','好眠師經驗談：帶小孩輕鬆搭飛機'],
+m2:[P+'5088944','2～3 個月寶寶六大能力發展關鍵'],
+poop:[P+'5095686','寶寶大便正常嗎？觀察重點整理'],
+bath:[P+'5059303','克服四大狀況，幫寶寶洗澡不慌張']};
+const W=[
+{k:'p24',s:0,t:'這本手帳怎麼用',d:'一週一張明信片，正面是朋友寫給你的話，背面是這週可以做的一件事。不想看的週，跳過也沒關係。',l:[],dad:'把這本手帳加到手機主畫面，每週跟 Wendy 一起翻一次。',en:'Hello, little one.',es:'Hola, chiquita.'},
+{k:'p25',s:0,t:'先挑兩本書',d:'剛出生的寶寶比較會注視對比強的圖，但「黑白圖卡促進視力」沒有醫學實證。親子天下的 0～3 歲書單裡，有上誼的黑白書《黑看白》，還有《猜猜我有多愛你》。重點是大人讀得開心，一起讀的那段互動。',l:['bw','book'],dad:'睡前讀一頁給肚子聽，用你自己的聲音。',en:'Once upon a time, there was a baby…',es:'Había una vez un bebé…'},
+{k:'p26',s:0,t:'吃得剛好就好',d:'孕中後期多留意鈣和鐵。牛奶、豆腐、小魚乾補鈣；紅肉、深綠色蔬菜補鐵，配芭樂、柑橘幫助吸收。咖啡因每天不超過 200 毫克。',l:['food'],dad:'這週負責一頓有魚、有青菜的晚餐。',en:'You’re growing a little every day.',es:'Cada día creces un poquito.'},
+{k:'p27',s:0,t:'把想要的說出口',d:'現在還有餘裕，把真正需要的寫成願望清單傳給朋友，免得到時候收到一堆尺寸不合的尿布。清單在「傳出去」那一頁。',l:['gift'],dad:'有同事、朋友問要送什麼，就把這張清單傳給他們。',en:'Everyone already loves you.',es:'Todo el mundo ya te quiere.'},
+{k:'p28',s:0,t:'選一個喜歡的運動',d:'趁身體還輕鬆，每天動一動。散步、游泳、孕婦瑜伽是常被建議的選擇，開始新的運動前，先跟產檢醫師說一聲。',l:['ex'],dad:'每週挑一個晚上一起散步，手機留在家裡。',en:'Hi, little one. We can’t wait to meet you.',es:'Hola, bebé. Tenemos muchas ganas de conocerte.'},
+{k:'p29',s:0,t:'再出門走走',d:'想趁肚子還不太大來一趟小旅行？不一定要搭飛機，坐火車到一個沒去過的小鎮也很好。出發前先問產檢醫師，訂票前查航空公司對孕婦搭機的規定，每家不一樣。這題親子天下目前沒有對應文章，請以醫師和航空公司公告為準。',l:[],dad:'規劃路線時，先把目的地附近的醫院查好，存在手機裡。',en:'Let’s go on a little trip together.',es:'Vámonos de viaje, tú y yo.'},
+{k:'p30',s:1,t:'該買的和先別買的',d:'對照黃瑽寧醫師的清單：嬰兒床、澡盆、奶瓶、尿布、體溫計、吸鼻器、提籃型安全座椅。電動擠乳器、哺乳衣，等生完知道自己的狀況再買。清單在「準備清單」那一頁。也記得問醫院和月子中心各自準備什麼，有的要自備尿布、濕紙巾或配方奶。',l:['hcn','gear','full'],dad:'研究安全座椅怎麼裝，先在車上試裝一次。',en:'Your little corner is almost ready.',es:'Tu rinconcito ya casi está listo.'},
+{k:'p31',s:1,t:'先認識產後的自己',d:'產後情緒起伏很常見，和產後憂鬱症不一樣。現在先跟先生說好：如果低落一直沒有好轉，我們一起找人幫忙。也可以趁現在心情好，在「錦囊」頁寫幾句話給未來的自己。',l:['ppd3','ppd'],dad:'讀一下這篇：新手爸爸也可能陷入產後憂鬱。照顧 Wendy，也照顧自己。',dl:['dad'],en:'Whatever you feel, you are not alone.',es:'Sientas lo que sientas, no estás sola.'},
+{k:'p32',s:1,t:'月子中心，先問清楚',d:'月子中心訂好了，接著把細節問清楚：幾週會通知入住、要自備哪些東西、探訪和陪住的規定、能不能親餵和母嬰同室。出院回家後誰來幫忙，也可以現在先排。',l:['deng'],dad:'確認陪產檢及陪產假怎麼請：現行 7 天，可以用小時請；勞動部已公布修法延長為 14 天，何時施行請跟公司或勞動部確認。',dl:['leave'],en:'Home is wherever we are together.',es:'Nuestro hogar es donde estemos juntos.'},
+{k:'p33',s:1,t:'腳腫了，就休息',d:'後期容易水腫，這篇整理了 6 個舒緩方法。累了就坐下，這段路不用趕。',l:['edema'],dad:'晚上幫 Wendy 把腳墊高，倒一杯溫水。',en:'Rest now. We have time.',es:'Descansa. Tenemos tiempo.'},
+{k:'p34',s:1,t:'學一首搖籃曲',d:'西班牙文的〈Los pollitos dicen〉，英文的〈Twinkle, Twinkle, Little Star〉。她出生後會不會認得？沒有人確定，但你會唱得很熟，半夜哄睡時用得上。',l:[],dad:'學會其中一首，當作爸爸的版本。',en:'Twinkle, twinkle, little star.',es:'Los pollitos dicen pío, pío, pío.'},
+{k:'p35',s:2,t:'收好行李',d:'待產包在 37 週前準備好。要收三包：住院包、月子中心包，和證件包（健保卡、孕婦手冊、錢包）。月子中心包照月子中心給的清單收。',l:['bag'],dad:'證件包放在門口，出門一定拿得到的地方。',en:'Our bags are packed!',es:'¡Las maletas están listas!'},
+{k:'p36',s:2,t:'認識出發的信號',d:'真的宮縮有規律、越來越痛，走路也不會緩解；第一胎約 3～5 分鐘一次規律陣痛，就可以去醫院。懷疑破水或出血，先打電話給醫院。',l:['labor'],dad:'查好去醫院的路線和停車，準備一張紙記宮縮間隔。',en:'Whenever you’re ready, we’re here.',es:'Cuando quieras, aquí estamos.'},
+{k:'p37',s:2,t:'「生了沒？」交給別人',d:'足月了，問的人會變多。把「傳出去」頁的回覆範本傳給先生和好朋友，長輩那邊由先生回。你只要專心等她。',l:[],dad:'長輩的訊息全部由你回，可以用「傳出去」頁的範本。',en:'Not yet! We’ll let you know.',es:'¡Todavía no! Les avisamos.'},
+{k:'p38',s:2,t:'少看一點',d:'這週可以先把育兒社團靜音。資訊只留幾個可靠的來源，例如黃瑽寧醫師。看太多別人的經驗，只會多出更多擔心。',l:['hcnA','yt'],dad:'群組裡的「過來人經驗」，先幫 Wendy 擋下來。',en:'Breathe in. Breathe out.',es:'Respira hondo.'},
+{k:'p39',s:2,t:'留意她的動靜',d:'每天留意胎動。如果覺得明顯變少，不要等，直接聯絡醫院。',l:['move'],dad:'手機開聲音，車子油加滿。',en:'I can feel you moving.',es:'Te siento moverte.'},
+{k:'p40',s:2,t:'預產期只是估計',d:'這週什麼都不用做。她會在自己準備好的時候來。',l:[],dad:'煮一頓 Wendy 想吃的。',en:'We’ll wait for you as long as you need.',es:'Te esperamos el tiempo que necesites.'},
+{k:'b1',s:3,t:'你們見面了',d:'前兩週最常遇到的是黃疸，多數會自己退。把國健署的嬰兒大便卡放在手邊，大便顏色偏淺，拍下尿布照片去看兒科。',l:['jd','jd13','poop','yt'],dad:'把新生兒篩檢的報告收好，大便卡拍照存在手機。',dl:['scr'],en:'What a joy to meet you.',es:'Qué alegría conocerte.'},
+{k:'b2',s:3,t:'發燒這件事，規則很簡單',d:'6 個月以下的寶寶發燒，儘早就醫。耳溫槍對小寶寶可能不準，以肛溫確認。',l:['fever','yt'],dad:'把附近兒科和夜間急診的電話，存在「安心」頁。',en:'Sleep, my love.',es:'Duerme, mi amor.'},
+{k:'b3',s:3,t:'月子的規矩，挑你要留的',d:'在月子中心，有人幫忙顧寶寶的時候，就去睡，也趁機向護理師學洗澡、餵奶。坐月子的規矩很多，有的有道理，有的是上一代的經驗。飲食避開生冷、辛辣、過鹹；餵母奶的各種迷思，聽黃瑽寧醫師怎麼說。',l:['milk','csec','yt'],dad:'長輩說的規矩，先回一句「我們問問醫生」。',en:'We’re learning together.',es:'Estamos aprendiendo juntos.'},
+{k:'b4',s:3,t:'睡一點，是正事',d:'寶寶睡，你也睡。家事可以等，訊息可以晚點回。心情低落時，打開「錦囊」頁看看。如果一直很低，打 1925 安心專線，或找婦產科、身心科聊聊。',l:['sleep','ppd'],dad:'聽 Wendy 說話，不要只說「加油」。夜奶排班，你也輪一班。',en:'You are doing great, mamá.',es:'Lo estás haciendo muy bien, mamá.'},
+{k:'b5',s:4,t:'出去透透氣',d:'聽說有些媽媽趁月子中心有人顧寶寶，安排出國走走。要不要去、什麼時候去，先問醫師自己的身體狀況。回家以後，也可以從一個人出門的下午開始：咖啡店、書店、散步都好。',l:[],dad:'排一個下午顧寶寶，讓 Wendy 一個人出門。',en:'Mamá will be right back.',es:'Mamá vuelve enseguida.'},
+{k:'b6',s:4,t:'跟她說話，用你最自在的語言',d:'0～2 個月，可以讓寶寶趴在你胸前，一邊說話，一邊鼓勵她抬頭看你。中文、英文、西班牙文都好，重點是你說得自在。',l:['m0','head'],dad:'每天睡前十分鐘，是爸爸時間。',en:'Look at me! Hello!',es:'¡Mírame! ¡Hola!'},
+{k:'b7',s:4,t:'三種語言，放進日常',d:'雙語不是教單字。把你本來就會的歌和話，放進換尿布、洗澡、散步的時間。有些家庭一人說一種語言，有些分時段，找你們做得到的方式就好。',l:['bil','talk','bath'],dad:'想想爸爸要負責哪一種語言。',en:'Diaper time! One, two, three.',es:'¡Hora del pañal! Uno, dos, tres.'},
+{k:'b8',s:4,t:'她在回應你',d:'1～2 個月的寶寶會發出各種聲音，還不是說話，是在練習。用微笑和聲音回應她，她會更願意「說」。',l:['m1'],dad:'錄一段寶寶的聲音，傳給 Wendy。',en:'Are you talking to me?',es:'¿Me estás hablando?'},
+{k:'b9',s:4,t:'一起玩',d:'握握手、帶著小手擊掌，這個年紀的遊戲就這麼簡單。',l:['sense','m0'],dad:'發明一個只有爸爸會玩的遊戲。',en:'High five!',es:'¡Choca esos cinco!'},
+{k:'b10',s:4,t:'她的第一本護照',d:'想帶她出國，先辦護照。第一次申辦可以到戶政事務所，寶寶的照片也有規定，例如白底、不能出現奶嘴或大人的手。出發前再跟外交部公告確認一次。',l:['pass'],dad:'研究嬰兒護照照片怎麼拍。',en:'Our first adventure is waiting.',es:'Nuestra primera aventura nos espera.'},
+{k:'b11',s:4,t:'第一次飛',d:'多數航空出生滿一週就能買嬰兒票，但一般不建議 3 個月以下的寶寶搭機。什麼時候飛，先問兒科醫師。',l:['tix','fly'],dad:'查好嬰兒掛籃怎麼預約。',en:'Up, up in the sky.',es:'Arriba, arriba, en el cielo.'},
+{k:'b12',s:4,t:'她對你笑了',d:'2～3 個月，你逗她，她會露出開心的表情；眼睛也會跟著移動的東西走。她開始回應這個世界了。',l:['m2'],dad:'把第一個笑容拍下來。',en:'I love your smile.',es:'Me encanta tu sonrisa.'},
+{k:'b13',s:4,t:'手帳的最後一頁',d:'回頭看這三個月，寫一句話給三個月大的她，也寫一句給你自己。',l:[],dad:'跟 Wendy 一起寫。',en:'This is just the beginning.',es:'Esto es solo el comienzo.'}];
+const Q={
+p24:['Caminante, no hay camino, se hace camino al andar.','安東尼奧．馬查多《卡斯提亞的田野》','旅人，本來沒有路，路是走出來的。'],
+p25:['El que lee mucho y anda mucho, ve mucho y sabe mucho.','塞萬提斯《唐吉訶德》','讀得多、走得多的人，見得多，也懂得多。'],
+p26:['The butterfly counts not months but moments, and has time enough.','泰戈爾《螢火蟲》（Fireflies）','蝴蝶不數月份，只數片刻，時間就夠用了。'],
+p27:['You have been my friend. That in itself is a tremendous thing.','E. B. 懷特《夏綠蒂的網》','你一直是我的朋友，這件事本身就很了不起。'],
+p28:['Not all those who wander are lost.','托爾金《魔戒首部曲》','不是所有漫遊的人都迷了路。'],
+p29:['For my part, I travel not to go anywhere, but to go. I travel for travel’s sake. The great affair is to move.','史蒂文生《驢背旅程》（Travels with a Donkey in the Cévennes）','我旅行，不是為了去哪裡，而是為了出發。重要的是動身。'],
+p30:['It is only with the heart that one can see rightly; what is essential is invisible to the eye.','聖修伯里《小王子》英譯本','只有用心才看得清楚，真正重要的東西，眼睛是看不見的。'],
+p31:['You are braver than you believe, stronger than you seem, and smarter than you think.','迪士尼電影 Pooh’s Grand Adventure（1997）','你比自己以為的更勇敢，比看起來更堅強，也比你想的更聰明。'],
+p32:['There’s no place like home.','電影《綠野仙蹤》（1939）','沒有地方比得上家。'],
+p33:['Faith is the bird that feels the light and sings when the dawn is still dark.','泰戈爾《螢火蟲》（Fireflies）','信念是一隻鳥，天還沒亮，牠就感覺到光，開始唱歌。'],
+p34:['El mar sus millares de olas / mece, divino. / Oyendo a los mares amantes, / mezo a mi niño.','Gabriela Mistral〈Meciendo〉，1945 諾貝爾文學獎','大海輕輕搖著它千萬道浪。聽著深情的海，我搖著我的孩子。'],
+p35:['You’re off to Great Places! Today is your day! Your mountain is waiting, so… get on your way!','蘇斯博士《你要去的地方》（Oh, the Places You’ll Go!）','你要出發去很棒的地方了！今天就是你的日子！你的山在等你，出發吧！'],
+p36:['Dame la mano y danzaremos; / dame la mano y me amarás.','Gabriela Mistral〈Dame la mano〉','把手給我，我們來跳舞；把手給我，你會愛我。'],
+p37:['Life moves pretty fast. If you don’t stop and look around once in a while, you could miss it.','電影《蹺課天才》（Ferris Bueller’s Day Off，1986）','人生跑得很快，如果不偶爾停下來看看四周，你可能會錯過它。'],
+p38:['Clouds come floating into my life, no longer to carry rain or usher storm, but to add color to my sunset sky.','泰戈爾《漂鳥集》（Stray Birds）','雲飄進我的生命，不再帶來雨或風暴，而是為我黃昏的天空添上顏色。'],
+p39:['“Where have I come from, where did you pick me up?” the baby asked its mother. … “You were hidden in my heart as its desire, my darling.”','泰戈爾《新月集》〈開始〉（The Beginning）','「我從哪裡來？你在哪裡撿到我的？」寶寶問媽媽。「你藏在我的心裡，是我心裡的願望，親愛的。」'],
+p40:['After all, tomorrow is another day.','瑪格麗特．密契爾《飄》','畢竟，明天又是新的一天。'],
+b1:['Every child comes with the message that God is not yet discouraged of man.','泰戈爾《漂鳥集》（Stray Birds）','每個孩子出生，都帶著一個訊息：上天對人類還沒有失望。'],
+b2:['Es la noche desamparo / de las sierras hasta el mar. / Pero yo, la que te mece, / ¡yo no tengo soledad!','Gabriela Mistral〈Yo no tengo soledad〉','從山到海，夜是一片孤寂。但我，搖著你的我，並不孤單。'],
+b3:['Ohana means family. Family means nobody gets left behind or forgotten.','電影《星際寶貝》（Lilo & Stitch，2002）','Ohana 就是家人。家人就是，沒有人會被丟下，也沒有人會被忘記。'],
+b4:['Los seres humanos no nacen para siempre el día en que sus madres los alumbran, sino que la vida los obliga otra vez y muchas veces a parirse a sí mismos.','馬奎斯《愛在瘟疫蔓延時》，1982 諾貝爾文學獎','人不是在母親生下他的那天就一次生完，生命會一再逼著人，把自己重新生出來。'],
+b5:['Tell me, what is it you plan to do / with your one wild and precious life?','瑪莉．奧利佛〈夏日〉（The Summer Day）','告訴我，你打算怎麼過你這狂野又珍貴的一生？'],
+b6:['The sleep that flits on baby’s eyes — does anybody know from where it comes?','泰戈爾《新月集》〈來源〉（The Source）','在寶寶眼上輕輕飛掠的睡意，有誰知道它從哪裡來？'],
+b7:['Yo, que me figuraba el Paraíso / bajo la especie de una biblioteca.','波赫士〈Poema de los dones〉','我啊，一直把天堂想像成一座圖書館的模樣。'],
+b8:['I love you right up to the moon — and back.','山姆．麥克布雷尼《猜猜我有多愛你》','我愛你，一直到月亮那麼遠，再繞回來。'],
+b9:['Platero es pequeño, peludo, suave; tan blando por fuera, que se diría todo de algodón, que no lleva huesos.','希梅內斯《小毛驢與我》（Platero y yo），1956 諾貝爾文學獎','小銀小小的，毛茸茸，軟綿綿；外表那麼柔軟，像是整團棉花做的，好像沒有骨頭。'],
+b10:['Adventure is out there!','電影《天外奇蹟》（Up，2009）','冒險就在外面等著！'],
+b11:['Just keep swimming.','電影《海底總動員》（Finding Nemo，2003）','繼續游就對了。'],
+b12:['Velloncito de mi carne, / que en mi entraña yo tejí, / velloncito friolento, / ¡duérmete apegado a mí!','Gabriela Mistral〈Apegado a mí〉','我身上的小毛球，是我在身體裡一針一線織成的；怕冷的小毛球，貼著我睡吧！'],
+b13:['La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.','馬奎斯《活著是為了說故事》','生命不是我們活過的日子，而是我們記住的日子，以及我們怎麼記住它、說給別人聽。']};
+const ICON=['balloon','suitcase','moon','baby','plane'];
+const LETTERS={p26:'不要焦慮。\n記得現在的心情：\n只希望她健健康康就好。\n\n你們現在是生命共同體，\n享受這種感覺。\n帶著她，\n去做你想做的事。',p27:'這段日子，\n就想像是你一個人的探索吧。\n\n只做自己想做的事，\n不用上班，\n打扮得美美的去逛街，\n也很好。',p28:'記得要運動喔。\n\n選一個自己喜歡的運動，\n讓自己心情好，\n生產也會順利一些喔。',p29:'要不要搭台鐵的騰雲座艙，\n或是高鐵商務車廂，\n去小旅行走走呢？\n\n挑大家都在上班的平日出發，\n不用人擠人。\n到站以後買點東西就回來，\n也很好啊。\n\n或是去看一場早場電影、\n一場表演？\n之後你看的，\n就都是小孩看的電影了。'};
+const SIGN='YH&Poly';
+const LISTS=[
+{t:'要準備的',src:['hcn'],items:['嬰兒床','澡盆','奶瓶','尿布（先少量，確認尺寸）','體溫計','吸鼻器','揹巾','提籃型安全座椅','嬰兒車']},
+{t:'先別買，需要再說',src:['bag','gear'],items:['電動擠乳器（可以先借或租）','哺乳衣','安撫奶嘴','只用兩個月的大型玩具（租借要留意押金規定）','溫濕紙巾機（YH 的建議，未附報導）']},
+{t:'待產包',src:['bag'],items:['證件包：健保卡、孕婦手冊、錢包','月子中心包（照月子中心的清單）','哺乳內衣','產墊、免洗內褲','拖鞋、盥洗用品','羊脂膏','束腹帶（剖腹產才需要）','寶寶出院服：紗布衣、連身衣、包巾','問醫院是否要自備尿布、濕紙巾']}];
+const WISH0=['一頓外送晚餐（月子期間）','黑白書《黑看白》（上誼）','幫忙顧寶寶兩小時，讓我睡一覺','紗布衣（先問我尺寸）','尿布請先問我們用哪個牌子、哪個尺寸'];
+const TPL=[
+{t:'給好朋友',x:'謝謝你的關心！寶寶出生後，我們會第一時間在群組報平安。這段時間我先不太回訊息，專心等她，愛你們。'},
+{t:'給先生，轉給長輩',x:'爸、媽，寶寶還沒出來，醫生說一切都很好。一有消息我會第一個打電話給你們，這幾天讓她好好休息就好。'},
+{t:'西班牙文版，給南美的朋友',x:'¡Todavía no! Todo está bien. Les avisamos en cuanto llegue. ¡Gracias por el cariño!'}];
+const AL1=[['規律陣痛：第一胎約 3～5 分鐘一次','labor'],['懷疑破水，或出血','labor'],['胎動明顯變少','move']];
+const AL2=[['6 個月以下發燒，儘早就醫','fever'],['大便顏色偏淺（對照國健署嬰兒大便卡）','jd'],['黃疸讓你不放心，請醫師測膽紅素','jd13']];
+const AL3=[['情緒低落一直沒有好轉：找婦產科、身心科，或打 1925','ppd'],['先生也可能有產後憂鬱，兩個人都要被照顧','dad']];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('jj-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('jj-'+k,JSON.stringify(v))}catch(e){}}};
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const DAY=864e5;
+const lk=k=>L[k]?`<li><a href="${L[k][0]}" target="_blank" rel="noopener">${L[k][1]}</a></li>`:'';
+
+let due=store.get('due','2027-03-09'),born=store.get('born',''),view=null;
+
+function now(){
+  const t=today(),b=pd(born),d=pd(due);
+  if(b&&t>=b){const days=Math.round((t-b)/DAY),w=Math.min(13,Math.floor(days/7)+1);return{i:W.findIndex(x=>x.k==='b'+w),lab:`寶寶出生第 <b>${days+1}</b> 天`}}
+  const dd=Math.round((d-t)/DAY);
+  if(dd<-14){const days=-dd,w=Math.min(13,Math.floor(days/7)+1);return{i:W.findIndex(x=>x.k==='b'+w),lab:`預產期後第 <b>${days}</b> 天`}}
+  const g=280-dd,wk=Math.floor(g/7),dy=g%7;
+  const k='p'+Math.max(24,Math.min(40,wk));
+  return{i:W.findIndex(x=>x.k===k),lab:dd>=0?`懷孕 <b>${wk} 週${dy?' 又 '+dy+' 天':''}</b>，離預產期還有 ${dd} 天`:`已過預產期 ${-dd} 天，慢慢來`};
+}
+function letterFor(i){for(let j=i;j>=0;j--)if(LETTERS[W[j].k])return{x:LETTERS[W[j].k],same:j===i};return null}
+const qh=q=>`<blockquote class="q"><p class="qt">${q[0].replace(/ \/ /g,'<br>')}</p><p class="qz">${q[2]}</p><p class="qa">${q[1]}</p></blockquote>`;
+function wkLabel(w){return w.k[0]==='p'?`孕 ${w.k.slice(1)} 週`:`寶寶第 ${w.k.slice(1)} 週`}
+
+function card(){
+  const n=now(),i=view??n.i,w=W[i],s=STN[w.s],lt=letterFor(i);
+  const stampNum=w.k.slice(1),stampTxt=w.k[0]==='p'?'孕期週數':'寶寶週數';
+  $('card').innerHTML=`<div class="front">
+<div class="ftop"><svg class="ill" aria-hidden="true"><use href="#i-${ICON[w.s]}"/></svg><div class="stamp" aria-hidden="true"><div><b>${stampNum}</b><small>${stampTxt}</small></div></div></div>
+${lt?`<div class="note">${esc(lt.x)}</div><div class="sign">${SIGN}</div>${lt.same?'':'<p class="st">下一張明信片還在路上。</p>'}`:`<div class="note">${esc(s.k)}</div>`}
+<p class="st">${s.s}．${s.n}　${i===n.i?'這一週':wkLabel(w)}</p></div>
+<div class="back"><p class="st">${wkLabel(w)}</p><h2>${w.t}</h2>
+<h3>這週一件事</h3><p>${w.d}</p>
+${w.l.length?`<ul class="links">${w.l.map(lk).join('')}</ul>`:''}
+<h3>爸爸這週</h3><p>${w.dad}</p>${w.dl?`<ul class="links">${w.dl.map(lk).join('')}</ul>`:''}
+${Q[w.k]?`<h3>這週帶一句</h3>${qh(Q[w.k])}`:''}
+<h3>跟寶寶說說看</h3><div class="say"><div><i>EN</i>${w.en}</div><div><i>ES</i>${w.es}</div></div></div>`;
+  $('prev').disabled=i===0;$('next').disabled=i===W.length-1;
+}
+function head(){
+  const n=now();$('where').innerHTML=n.lab;drawRoute();
+}
+const svg=$('svg');
+function drawRoute(){
+  const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+  const n=now(),cur=view??n.i,m=Math.max(30,Wd*.035),y=H*.5,x=i=>m+(Wd-2*m)*i/(W.length-1);
+  const narrow=Wd<520;let segs='',dots='',labs='';
+  STN.forEach((s,si)=>{
+    const ids=W.map((w,i)=>w.s===si?i:-1).filter(i=>i>=0),a=ids[0],b=ids[ids.length-1],x0=x(a),x1=si<4?x(b+1):x(b);
+    segs+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${s.c}" stroke-width="8" stroke-linecap="round"/>`;
+    dots+=`<circle cx="${x0}" cy="${y}" r="11" style="fill:var(--band)" stroke="${s.c}" stroke-width="4"/>`;
+    const lx=(x0+x(b))/2;
+    labs+=`<text x="${lx}" y="${y+36}" text-anchor="middle" style="fill:var(--bandink)" font-size="${narrow?13:15}" font-weight="700">${narrow?s.sh:s.n}</text>${narrow?'':`<text x="${lx}" y="${y+55}" text-anchor="middle" style="fill:var(--bandink)" opacity=".7" font-size="13">${s.s}</text>`}`;
+  });
+  W.forEach((w,i)=>{if(i===n.i)dots+=`<circle cx="${x(i)}" cy="${y}" r="5" style="fill:var(--bandink)"/>`});
+  const tag=cur===n.i?'這裡':wkLabel(W[cur]);
+  const mk=`<g id="mk" style="transform:translate(${x(cur)}px,${y}px)"><circle r="8" style="fill:var(--sun)"/><use href="#i-balloon" x="-24" y="-66" width="48" height="48"/><text x="28" y="-40" style="fill:var(--blue)" font-size="14" font-weight="700">${tag}</text></g>`;
+  svg.innerHTML=segs+dots+labs+mk;
+}
+const ro=new ResizeObserver(drawRoute);ro.observe(svg);
+
+function routeList(){
+  const n=now();
+  $('routelist').innerHTML=STN.map((s,si)=>`<h3 class="stn"><svg class="si" aria-hidden="true"><use href="#i-${ICON[si]}"/></svg>${s.s}．${s.n}</h3><p class="lead">${s.k}</p><ol class="route">${W.map((w,i)=>w.s!==si?'':`<li class="${i===n.i?'now':''}"><span class="wk">${i===n.i?'這一週':wkLabel(w)}</span><button data-i="${i}">${w.t}</button></li>`).join('')}</ol>`).join('');
+}
+$('routelist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;view=+b.dataset.i;location.hash='today';card();drawRoute();scrollTo(0,0)});
+
+function lists(){
+  const ck=store.get('ck',{});
+  $('lists').innerHTML=LISTS.map((g,gi)=>`<div class="box"><h3>${g.t}</h3><ul class="chk">${g.items.map((it,ii)=>{const id=`c${gi}-${ii}`;return`<li><label><input type="checkbox" id="${id}" ${ck[id]?'checked':''}><span>${it}</span></label></li>`}).join('')}</ul><p class="src">來源：${g.src.map(k=>`<a href="${L[k][0]}" target="_blank" rel="noopener">${L[k][1]}</a>`).join('、')}（親子天下）</p></div>`).join('');
+}
+$('lists').addEventListener('change',e=>{const ck=store.get('ck',{});ck[e.target.id]=e.target.checked;store.set('ck',ck)});
+
+let wish=store.get('wish',WISH0);
+function wishR(){$('wish').innerHTML=wish.map((w,i)=>`<li><span>${esc(w)}</span><button data-r="${i}" aria-label="刪除">刪除</button></li>`).join('')||'<li><span class="st">還沒有願望，加一個吧。</span></li>'}
+$('wish').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;wish.splice(+b.dataset.r,1);store.set('wish',wish);wishR()});
+const addW=()=>{const v=$('wishin').value.trim();if(!v)return;wish.push(v);store.set('wish',wish);$('wishin').value='';wishR()};
+$('wishadd').onclick=addW;$('wishin').addEventListener('keydown',e=>{if(e.key==='Enter')addW()});
+$('wishreset').onclick=()=>{wish=WISH0.slice();store.set('wish',wish);wishR()};
+$('wishcopy').onclick=()=>copy('寶寶禮物願望清單\n'+wish.map(w=>'・'+w).join('\n')+'\n謝謝你們 ♡');
+
+$('tpls').insertAdjacentHTML('beforeend',TPL.map((t,i)=>`<p class="st" style="margin:16px 0 0">${t.t}</p><div class="tpl">${t.x}</div><button data-t="${i}">複製</button>`).join(''));
+$('tpls').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)copy(TPL[+b.dataset.t].x)});
+
+const al=(id,a)=>$(id).innerHTML=a.map(([t,k])=>`<li>${t}<div class="src"><a href="${L[k][0]}" target="_blank" rel="noopener">${L[k][1]}</a></div></li>`).join('');
+al('al1',AL1);al('al2',AL2);al('al3',AL3);
+
+['tel1','tel2','qs'].forEach(id=>{$(id).value=store.get(id,'');$(id).addEventListener('input',()=>store.set(id,$(id).value))});
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function copy(t){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'已複製':'請長按文字複製')};
+  try{navigator.clipboard.writeText(t).then(()=>toast('已複製'),fb)}catch(e){fb()}
+}
+
+$('due').value=due;$('born').value=born;
+$('due').addEventListener('change',()=>{due=$('due').value||'2027-03-09';store.set('due',due);view=null;all()});
+$('born').addEventListener('change',()=>{born=$('born').value;store.set('born',born);view=null;all()});
+$('prev').onclick=()=>{view=Math.max(0,(view??now().i)-1);card();drawRoute()};
+$('next').onclick=()=>{view=Math.min(W.length-1,(view??now().i)+1);card();drawRoute()};
+$('home').onclick=()=>{view=null;card();drawRoute()};
+
+const VIEWS=['today','route','lists','share','safe','pouch'];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'today';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+}
+addEventListener('hashchange',route);
+function all(){head();card();routeList()}
+
+const SMALL=['請先生顧寶寶，洗一個不趕時間的熱水澡','到陽台或樓下，曬五分鐘太陽','聽一首你最喜歡的西班牙文歌','吃一點甜的，慢慢吃','打給一個會讓你笑的朋友','翻一張以前旅行的照片，想想那天的天氣','什麼都不做，躺十分鐘','跟寶寶說一句西班牙文，不管他聽不聽得懂'];
+let si=-1;const smallPick=()=>{let n;do{n=Math.floor(Math.random()*SMALL.length)}while(n===si&&SMALL.length>1);si=n;$('small').textContent=SMALL[n]};
+$('smallbtn').onclick=smallPick;smallPick();
+const QK=Object.keys(Q);let qi=-1;const qPick=()=>{let n;do{n=Math.floor(Math.random()*QK.length)}while(n===qi);qi=n;$('pq').innerHTML=qh(Q[QK[n]])};$('pqbtn').onclick=qPick;qPick();
+['self','parents'].forEach(id=>{$(id).value=store.get(id,'');$(id).addEventListener('input',()=>store.set(id,$(id).value))});
+$('pcopy').onclick=()=>{const t=$('parents').value.trim();t?copy(t):toast('先寫幾句話吧')};
+
+const SONGS=[
+[['Isn’t She Lovely','Stevie Wonder（1976）','他寫給剛出生的女兒，歌裡還錄進了女兒的聲音。'],
+ ['Here Comes the Sun','The Beatles（1969）','漫長的冬天過去，太陽出來了。'],
+ ['What a Wonderful World','Louis Armstrong（1967）','聽完會想再看一次窗外。'],
+ ['Somewhere Over the Rainbow / What a Wonderful World','Israel Kamakawiwoʻole（1993）','一把烏克麗麗，很適合哄睡。'],
+ ['Three Little Birds','Bob Marley & The Wailers（1977）','Every little thing is gonna be all right.'],
+ ['Lean on Me','Bill Withers（1972）','累的時候，可以靠一下。'],
+ ['You’ve Got a Friend','Carole King（1971）','朋友就在這裡。'],
+ ['Lullaby (Goodnight, My Angel)','Billy Joel（1993）','爸爸寫給女兒的搖籃曲。'],
+ ['Golden Slumbers','The Beatles（1969）','改寫自一首四百年前的英國搖籃曲。'],
+ ['Stand by Me','Ben E. King（1961）','有人陪著，就不怕。']],
+[['搖籃曲 Wiegenlied, Op. 49 No. 4','布拉姆斯','最有名的那首搖籃曲。'],
+ ['夢幻曲 Träumerei，《兒時情景》Op. 15 No. 7','舒曼','寫的是大人回想小時候的心情。'],
+ ['月光 Clair de lune，《貝加馬斯克組曲》','德布西','夜奶時，適合關小燈聽。'],
+ ['搖籃曲 Berceuse，《洋娃娃組曲》Op. 56','佛瑞','寫給朋友的小女兒。'],
+ ['郭德堡變奏曲：詠嘆調 Aria, BWV 988','巴哈','安靜、規律，像呼吸。'],
+ ['第一號吉諾佩第 Gymnopédie No. 1','薩提','什麼都不想的時候。'],
+ ['第九號交響曲「新世界」第二樂章','德弗札克','作曲家在異鄉想家時寫的，台灣人熟悉的〈念故鄉〉旋律。'],
+ ['愛的禮讚 Salut d’amour, Op. 12','艾爾加','送給未婚妻的訂婚禮物。'],
+ ['D 大調卡農','帕海貝爾','很多人的婚禮音樂。']],
+[['Gracias a la vida','Violeta Parra（1966），Mercedes Sosa 的版本也很好聽','謝謝生命，給了我這麼多。'],
+ ['Duerme negrito','Mercedes Sosa 演唱','南美洲的傳統搖籃曲。'],
+ ['Los pollitos dicen','西語兒歌','孕 34 週那首，現在可以唱給她聽了。']]];
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+let sg=0;
+const songR=()=>{$('songs').innerHTML=SONGS[sg].map(([t,a,n])=>`<li><a href="${yt(t+' '+a.replace(/（.*$/,''))}" target="_blank" rel="noopener">${t}</a><span>${a}．${n}</span></li>`).join('');document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('on',+b.dataset.g===sg))};
+document.querySelector('.tabs2').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(b){sg=+b.dataset.g;songR()}});
+const ALLS=SONGS.flat();let sp=-1;
+const songPick=()=>{let n;do{n=Math.floor(Math.random()*ALLS.length)}while(n===sp);sp=n;const[t,a]=ALLS[n];$('songpick').innerHTML=`<a href="${yt(t+' '+a.replace(/（.*$/,''))}" target="_blank" rel="noopener">${t}</a><div class="st" style="font-family:'Noto Sans TC',sans-serif">${a}</div>`};
+$('songbtn').onclick=songPick;songR();songPick();
+
+let places=store.get('places',[]);
+const placeR=()=>{$('places').innerHTML=places.map((w,i)=>`<li><span>${esc(w)}</span><button data-r="${i}" aria-label="刪除">刪除</button></li>`).join('')||'<li><span class="st">還沒有寫，第一個想帶她去哪裡？</span></li>'};
+$('places').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;places.splice(+b.dataset.r,1);store.set('places',places);placeR()});
+const addP=()=>{const v=$('placein').value.trim();if(!v)return;places.push(v);store.set('places',places);$('placein').value='';placeR()};
+$('placeadd').onclick=addP;$('placein').addEventListener('keydown',e=>{if(e.key==='Enter')addP()});placeR();
+const songSet=()=>{const v=$('song').value.trim(),ok=/^https?:\/\//.test(v);$('songgo').style.display=ok?'inline-flex':'none';if(ok)$('songgo').href=v};
+$('song').value=store.get('song','');songSet();$('song').addEventListener('input',()=>{store.set('song',$('song').value);songSet()});
+$('mails').innerHTML=W.filter(w=>LETTERS[w.k]).map(w=>`<p class="st" style="margin:12px 0 0">${wkLabel(w)}</p><div class="note">${esc(LETTERS[w.k])}</div><div class="sign">${SIGN}</div>`).join('');
+const dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('jj',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=(mode,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('ph',mode),st=t.objectStore('ph'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+let photos=[],cur=-1;
+const urls=new Map();
+const urlOf=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));return urls.get(p.id)};
+function phR(){
+  const big=$('phbig'),cap=$('phcap');
+  if(!photos.length){big.innerHTML='<div><svg style="width:90px;height:90px" aria-hidden="true"><use href="#i-plane"/></svg><br>還沒有照片。<br>放幾張以前旅行時最喜歡的照片進來吧。</div>';cap.value='';cap.disabled=true;$('thumbs').innerHTML='';return}
+  if(cur<0||cur>=photos.length)cur=0;
+  const p=photos[cur];big.innerHTML=`<img src="${urlOf(p)}" alt="">`;cap.disabled=false;cap.value=p.cap||'';
+  $('thumbs').innerHTML=photos.map((q,i)=>`<button data-p="${i}" class="${i===cur?'on':''}" aria-label="看第 ${i+1} 張"><img src="${urlOf(q)}" alt=""></button>`).join('');
+}
+function load(){tx('readonly',st=>st.getAll()).then(a=>{photos=(a||[]).sort((x,y)=>x.id-y.id);cur=photos.length?Math.floor(Math.random()*photos.length):-1;phR()}).catch(()=>{$('phbig').textContent='這個瀏覽器無法存照片。'})}
+function shrink(f){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),'image/jpeg',.85)};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
+$('phin').addEventListener('change',async e=>{
+  const fs=[...e.target.files];let n=0;
+  for(const f of fs){const b=await shrink(f);if(!b)continue;const p={id:Date.now()+n++,blob:b,cap:''};try{await tx('readwrite',st=>st.put(p));photos.push(p)}catch(err){toast('存不下了，先刪掉幾張');break}}
+  if(n){cur=photos.length-1;phR();toast(`放進 ${n} 張`)}e.target.value='';
+});
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){cur=+b.dataset.p;phR()}});
+$('phrand').onclick=()=>{if(photos.length<2)return;let n;do{n=Math.floor(Math.random()*photos.length)}while(n===cur);cur=n;phR()};
+$('phdel').onclick=()=>{if(cur<0)return;const p=photos[cur];if($('phdel').dataset.sure!=='1'){$('phdel').dataset.sure='1';$('phdel').textContent='確定移除？';setTimeout(()=>{$('phdel').dataset.sure='';$('phdel').textContent='移除這張'},3000);return}
+  $('phdel').dataset.sure='';$('phdel').textContent='移除這張';tx('readwrite',st=>st.delete(p.id)).then(()=>{photos.splice(cur,1);cur=Math.min(cur,photos.length-1);phR()})};
+$('phcap').addEventListener('change',()=>{const p=photos[cur];if(!p)return;p.cap=$('phcap').value;tx('readwrite',st=>st.put(p))});
+load();
+lists();wishR();all();route();
+}
+</script>
+</body>
+</html>
