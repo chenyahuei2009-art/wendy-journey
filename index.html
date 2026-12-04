@@ -226,7 +226,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color
 <input type="text" id="phcap" placeholder="這是哪裡？那天發生了什麼？" aria-label="照片說明" disabled></div>
 <div>
 <h3 style="font-size:22px;margin-bottom:6px">曾經有的美好</h3>
-<p class="st">照片只存在這支手機的瀏覽器裡，不會上傳。換手機或清除瀏覽資料就會不見，原檔請自己留好。</p>
+<p class="st">先放了兩張山上的照片。你自己加的照片只存在這支手機的瀏覽器裡，不會上傳；換手機或清除瀏覽資料就會不見，原檔請自己留好。</p>
 <div class="row" style="margin-top:12px"><label class="file">放照片進來<input type="file" id="phin" accept="image/*" multiple></label><button id="phrand">再抽一張</button><button id="phdel">移除這張</button></div>
 <div class="thumbs" id="thumbs"></div>
 </div></div>
@@ -544,9 +544,10 @@ $('song').value=store.get('song','');songSet();$('song').addEventListener('input
 $('mails').innerHTML=W.filter(w=>LETTERS[w.k]).map(w=>`<p class="st" style="margin:12px 0 0">${wkLabel(w)}</p><div class="note">${esc(LETTERS[w.k])}</div><div class="sign">${SIGN}</div>`).join('');
 const dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('jj',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const tx=(mode,fn)=>dbp.then(d=>new Promise((res,rej)=>{const t=d.transaction('ph',mode),st=t.objectStore('ph'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}));
+const GIFT=[['g4','photos/4.jpg','開滿枝頭的櫻花，和很藍的天'],['g5','photos/5.jpg','山裡的小學，紅色跑道']].map(([id,url,cap])=>({id,url,cap,gift:true}));
 let photos=[],cur=-1;
 const urls=new Map();
-const urlOf=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));return urls.get(p.id)};
+const urlOf=p=>{if(p.url)return p.url;if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));return urls.get(p.id)};
 function phR(){
   const big=$('phbig'),cap=$('phcap');
   if(!photos.length){big.innerHTML='<div><svg style="width:90px;height:90px" aria-hidden="true"><use href="#i-plane"/></svg><br>還沒有照片。<br>放幾張以前旅行時最喜歡的照片進來吧。</div>';cap.value='';cap.disabled=true;$('thumbs').innerHTML='';return}
@@ -554,7 +555,8 @@ function phR(){
   const p=photos[cur];big.innerHTML=`<img src="${urlOf(p)}" alt="">`;cap.disabled=false;cap.value=p.cap||'';
   $('thumbs').innerHTML=photos.map((q,i)=>`<button data-p="${i}" class="${i===cur?'on':''}" aria-label="看第 ${i+1} 張"><img src="${urlOf(q)}" alt=""></button>`).join('');
 }
-function load(){tx('readonly',st=>st.getAll()).then(a=>{photos=(a||[]).sort((x,y)=>x.id-y.id);cur=photos.length?Math.floor(Math.random()*photos.length):-1;phR()}).catch(()=>{$('phbig').textContent='這個瀏覽器無法存照片。'})}
+function gifts(){const hid=store.get('hid',[]),caps=store.get('caps',{});return GIFT.filter(g=>!hid.includes(g.id)).map(g=>({...g,cap:caps[g.id]??g.cap}))}
+function load(){const done=a=>{photos=gifts().concat((a||[]).sort((x,y)=>x.id-y.id));cur=photos.length?Math.floor(Math.random()*photos.length):-1;phR()};tx('readonly',st=>st.getAll()).then(done).catch(()=>done([]))}
 function shrink(f){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),'image/jpeg',.85)};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
 $('phin').addEventListener('change',async e=>{
   const fs=[...e.target.files];let n=0;
@@ -564,8 +566,8 @@ $('phin').addEventListener('change',async e=>{
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){cur=+b.dataset.p;phR()}});
 $('phrand').onclick=()=>{if(photos.length<2)return;let n;do{n=Math.floor(Math.random()*photos.length)}while(n===cur);cur=n;phR()};
 $('phdel').onclick=()=>{if(cur<0)return;const p=photos[cur];if($('phdel').dataset.sure!=='1'){$('phdel').dataset.sure='1';$('phdel').textContent='確定移除？';setTimeout(()=>{$('phdel').dataset.sure='';$('phdel').textContent='移除這張'},3000);return}
-  $('phdel').dataset.sure='';$('phdel').textContent='移除這張';tx('readwrite',st=>st.delete(p.id)).then(()=>{photos.splice(cur,1);cur=Math.min(cur,photos.length-1);phR()})};
-$('phcap').addEventListener('change',()=>{const p=photos[cur];if(!p)return;p.cap=$('phcap').value;tx('readwrite',st=>st.put(p))});
+  $('phdel').dataset.sure='';$('phdel').textContent='移除這張';const gone=()=>{photos.splice(cur,1);cur=Math.min(cur,photos.length-1);phR()};if(p.gift){store.set('hid',store.get('hid',[]).concat(p.id));gone()}else tx('readwrite',st=>st.delete(p.id)).then(gone)};
+$('phcap').addEventListener('change',()=>{const p=photos[cur];if(!p)return;p.cap=$('phcap').value;if(p.gift){const c=store.get('caps',{});c[p.id]=p.cap;store.set('caps',c)}else tx('readwrite',st=>st.put(p))});
 load();
 lists();wishR();all();route();
 }
